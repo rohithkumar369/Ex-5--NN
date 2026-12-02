@@ -1,7 +1,6 @@
-H3>ENTER YOUR NAME</H3>
-<H3>ENTER YOUR REGISTER NO.</H3>
+<H3>NAME: S.Rohith kumar</H3>
+<H3>ENTER YOUR REGISTER NO: 212224240153</H3>
 <H3>EX. NO.5</H3>
-<H3>DATE:</H3>
 <H1 ALIGN =CENTER>Implementation of XOR  using RBF</H1>
 <H3>Aim:</H3>
 To implement a XOR gate classification using Radial Basis Function  Neural Network.
@@ -10,9 +9,6 @@ To implement a XOR gate classification using Radial Basis Function  Neural Netwo
 <P>Exclusive or is a logical operation that outputs true when the inputs differ.For the XOR gate, the TRUTH table will be as follows XOR truth table </P>
 
 <P>XOR is a classification problem, as it renders binary distinct outputs. If we plot the INPUTS vs OUTPUTS for the XOR gate, as shown in figure below </P>
-
-
-
 
 <P>The graph plots the two inputs corresponding to their output. Visualizing this plot, we can see that it is impossible to separate the different outputs (1 and 0) using a linear equation.
 A Radial Basis Function Network (RBFN) is a particular type of neural network. The RBFN approach is more intuitive than MLP. An RBFN performs classification by measuring the input’s similarity to examples from the training set. Each RBFN neuron stores a “prototype”, which is just one of the examples from the training set. When we want to classify a new input, each neuron computes the Euclidean distance between the input and its prototype. Thus, if the input more closely resembles the class A prototypes than the class B prototypes, it is classified as class A ,else class B.
@@ -36,10 +32,99 @@ Step 7: Plot the Input space and Hidden space of RBF NN for XOR classification.
 <H3>PROGRAM:</H3>
 
 Insert  your code here
+```
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+def gaussian_rbf(x, landmark, gamma=1):
+    """Gaussian Radial Basis Function using Manhattan Distance"""
+    distance = np.sum(np.abs(x - landmark))
+    return np.exp(-gamma * distance**2)
+
+
+def end_to_end(X1, X2, ys, mu1, mu2):
+    """Perform RBF transformation and linear separation"""
+
+    from_1 = [gaussian_rbf(i, mu1) for i in zip(X1, X2)]
+    from_2 = [gaussian_rbf(i, mu2) for i in zip(X1, X2)]
+
+    plt.figure(figsize=(13, 5))
+
+    plt.subplot(1, 2, 1)
+    plt.scatter((X1[0], X1[3]), (X2[0], X2[3]), label="Class_0")
+    plt.scatter((X1[1], X1[2]), (X2[1], X2[2]), label="Class_1")
+    plt.xlabel("X1")
+    plt.ylabel("X2")
+    plt.title("XOR: Linearly Inseparable")
+    plt.legend()
+
+    plt.subplot(1, 2, 2)
+    plt.scatter(from_1[0], from_2[0], label="Class_0")
+    plt.scatter(from_1[1], from_2[1], label="Class_1")
+    plt.scatter(from_1[2], from_2[2], label="Class_1")
+    plt.scatter(from_1[3], from_2[3], label="Class_0")
+
+    plt.plot([0, 0.95], [0.95, 0], "k--")
+    plt.xlabel("mu1")
+    plt.ylabel("mu2")
+    plt.title("Transformed Inputs: Linearly Separable")
+    plt.legend()
+
+    A = []
+    for i, j in zip(from_1, from_2):
+        A.append([i, j, 1])
+
+    A = np.array(A)
+
+    W = np.linalg.pinv(A).dot(ys)
+
+    print("Model predictions:", np.round(A.dot(W)))
+    print("True labels:", ys)
+    print("Weights:", W)
+
+    return W
+
+
+def predict_matrix(point, weights):
+    gaussian_rbf_0 = gaussian_rbf(np.array(point), mu1)
+    gaussian_rbf_1 = gaussian_rbf(np.array(point), mu2)
+
+    A = np.array([gaussian_rbf_0, gaussian_rbf_1, 1])
+
+    return np.round(A.dot(weights))
+
+
+# XOR problem data points
+x1 = np.array([0, 0, 1, 1])
+x2 = np.array([0, 1, 0, 1])
+ys = np.array([0, 1, 1, 0])
+
+# RBF centers
+mu1 = np.array([0, 1])
+mu2 = np.array([1, 0])
+
+# Train model
+w = end_to_end(x1, x2, ys, mu1, mu2)
+
+# Test predictions
+print("\nTest Predictions:")
+
+print("Input:", [0, 0], "Predicted:", predict_matrix([0, 0], w))
+print("Input:", [0, 1], "Predicted:", predict_matrix([0, 1], w))
+print("Input:", [1, 0], "Predicted:", predict_matrix([1, 0], w))
+print("Input:", [1, 1], "Predicted:", predict_matrix([1, 1], w))
+
+plt.show()
+
+```
 
 <H3>OUTPUT:</H3>
 
 Show your code here
+<img width="1437" height="797" alt="image" src="https://github.com/user-attachments/assets/862e277c-b7ed-4b80-b4cc-c5c383c87268" />
+
+
 
 <H3>Result:</H3>
 Thus , a Radial Basis Function Neural Network is implemented to classify XOR data.
